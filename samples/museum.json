@@ -1,0 +1,10 @@
+{
+  "collection": "winter-folio",
+  "legend": {"map":"图集","plate":"图版","note":"编目笺"},
+  "revision":"港口潮线 · 冬季修订",
+  "entries":[
+    {"id":"atlas","title":"港湾图集","cards":[{"title":"港口潮线","tag":"map"},{"title":"海图索引","tag":"note"}]},
+    {"id":"desk","title":"编目案头","cards":[{"title":"冬季入藏簿","tag":"note"},{"title":"借阅图版","tag":"plate"}]},
+    {"id":"print","title":"展签印样","cards":[{"title":"岸线图版","tag":"plate"}]}
+  ]
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ManifestParity · 发布取证</title>
+  <link rel="stylesheet" href="/theme.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">MP</span>
+      <div>
+        <strong>ManifestParity</strong>
+        <small>前端发布取证与一致性台</small>
+      </div>
+    </div>
+    <nav aria-label="工作台">
+      <a href="#cases" data-tab="cases">取证案卷</a>
+      <a href="#issues" data-tab="issues">发行档案</a>
+    </nav>
+    <span id="active-issue"></span>
+  </header>
+  <main id="workspace" tabindex="-1">
+    <p role="status" id="notice" hidden></p>
+    <section id="screen"></section>
+  </main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
