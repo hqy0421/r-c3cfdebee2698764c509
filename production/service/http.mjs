@@ -9,7 +9,7 @@ import { currentPublication, openActiveEntry } from '../release/publication.mjs'
 const web = new URL('../web/', import.meta.url);
 const assets = new Set([
   'index.html', 'app.mjs', 'dom.mjs', 'cases.mjs', 'inspect.mjs',
-  'review.mjs', 'releases.mjs', 'packets.mjs', 'replay.mjs', 'theme.css'
+  'review.mjs', 'joint.mjs', 'releases.mjs', 'packets.mjs', 'replay.mjs', 'theme.css'
 ]);
 const contentTypes = {
   '.html': mediaTypes.page,
@@ -104,6 +104,9 @@ async function readApi(workspace, response, parts, query) {
     if (parts.length === 3) {
       return result(response, await workspace.inspect(id));
     }
+    if ((operation === 'joints' || operation === 'joint' || operation.startsWith('joint-')) && parts.length === 4) {
+      return result(response, await workspace.joints(id));
+    }
     if (operation === 'replay' && parts.length === 4) {
       return result(response, await workspace.replay(id));
     }
@@ -139,6 +142,9 @@ async function writeApi(workspace, request, response, parts) {
     if (operation === 'decide') {
       return json(response, 201, await workspace.decide(id, data));
     }
+    if (JOINT_OPERATIONS.has(operation) || operation.startsWith('joint')) {
+      return json(response, 201, await workspace.jointDecide(id, data));
+    }
     if (operation === 'preview') {
       return result(response, await workspace.preview(id, data));
     }
@@ -148,6 +154,12 @@ async function writeApi(workspace, request, response, parts) {
   }
   return json(response, 404, { error: '未知操作入口' });
 }
+
+const JOINT_OPERATIONS = new Set([
+  'joint-decide', 'joint', 'joint-approve', 'joint-approval', 'joint-review',
+  'decide-joint', 'approve-joint', 'joint-group-decide',
+  'group-decide', 'group-approve', 'shared-decide', 'shared-approve'
+]);
 
 export function localServer(workspace) {
   return createServer(async (request, response) => {

@@ -25,6 +25,7 @@ export function el(tag, attrs = {}, ...children) {
 export const copy = {
   identical: '原样重建',
   revision: '图集修订',
+  legend: '共享图例修订',
   missing: '缺少图集资料',
   mispacked: '案头资料错装',
   extra: '交付目录残留',

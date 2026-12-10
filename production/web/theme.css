@@ -444,3 +444,68 @@ dialog::backdrop {
     width: calc(100% - 1rem);
   }
 }
+
+.joint-rules {
+  font-size: .88rem;
+  line-height: 1.65;
+}
+
+.joint-group {
+  display: grid;
+  gap: .8rem;
+  border: 1px solid #9fc4bd;
+  border-radius: .6rem;
+  padding: .9rem 1rem;
+  background: #f4faf8;
+}
+
+.joint-form {
+  display: grid;
+  gap: .8rem;
+}
+
+.joint-members {
+  display: grid;
+  gap: .5rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: .7rem .8rem .8rem;
+}
+
+.joint-members legend {
+  padding: 0 .35rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.joint-choice {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  flex-wrap: wrap;
+  padding: .3rem .2rem;
+}
+
+.joint-member-line {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.joint-tag {
+  display: inline-block;
+  color: var(--accent);
+  background: #dff1ec;
+  border: 1px solid #b6d8d0;
+  border-radius: 999px;
+  padding: .05rem .5rem;
+  font-size: .74rem;
+  white-space: nowrap;
+}
+
+.joint-evidence {
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}

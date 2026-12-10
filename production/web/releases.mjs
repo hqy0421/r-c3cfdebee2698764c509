@@ -139,7 +139,11 @@ export async function issueDesk(context) {
     panel('放行所用决定', issue.decisions.length ? table(
       ['记录', '入口', '槽位', '复核人', '批准说明', '时间'],
       issue.decisions.map(row => [
-        row.sequence, row.entry, row.slot, row.reviewer, row.note,
+        [
+          el('code', {}, String(row.sequence)),
+          row.jointId ? el('span', { className: 'badge badge-approved joint-tag' }, '联席 #' + row.jointId) : null
+        ],
+        row.entry, row.slot, row.reviewer, row.note,
         row.missing ? '记录缺失' : date(row.recorded)
       ])
     ) : empty('该批次的证据一致，无需例外批准。')),

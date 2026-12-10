@@ -14,9 +14,12 @@ function deltaFact(value) {
   return value.title + ' · ' + value.root;
 }
 
-export function reviewPanel(context, card, status) {
+export function reviewPanel(context, card, status, joints) {
   const dialog = el('dialog', {});
   const history = el('div', { className: 'flow' });
+  const jointDeltaIds = new Set((joints?.groups ?? []).flatMap(group =>
+    group.members.filter(member => member.entry === card.id).map(member => member.deltaId)
+  ));
   function openDecision(delta, accepted) {
     const action = accepted ? 'withdraw' : 'approve';
     const form = el('form', { className: 'flow' },
@@ -54,17 +57,31 @@ export function reviewPanel(context, card, status) {
   }
   const rows = card.deltas.map(delta => {
     const item = status.changes.find(change => change.deltaId === delta.id);
+    const decisionCell = [
+      item.decision ? badge(item.decision.state) : badge('review'),
+      jointDeltaIds.has(delta.id)
+        ? el('small', { className: 'joint-tag' }, item.decision?.jointId
+          ? '联席 #' + item.decision.jointId
+          : '共享件 · 可联席'
+        )
+        : null
+    ];
     return [
       delta.slot,
       delta.titles.join('、'),
       deltaFact(delta.from),
       deltaFact(delta.to),
-      item.decision ? badge(item.decision.state) : badge('review'),
+      decisionCell,
       button(item.accepted ? '撤回' : '批准', () => openDecision(delta, item.accepted), {
         disabled: !item.accepted && Boolean(card.faults.length)
       })
     ];
   });
+  const jointJump = jointDeltaIds.size
+    ? button('前往联席批准这组共享变化', () => {
+      document.querySelector('[data-joint-panel]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    })
+    : null;
   const showHistory = button('读取复核历史', () => context.perform(async () => {
     const rows = await context.read('cases/' + context.id + '/journal/' + card.id);
     history.replaceChildren(rows.length ? table(
@@ -77,6 +94,7 @@ export function reviewPanel(context, card, status) {
   }));
   return panel('差异复核',
     rows.length ? table(['槽位', '变化', '参照', '候选', '决定', '操作'], rows) : empty('无需批准内容变更。'),
+    jointJump,
     showHistory,
     history,
     dialog

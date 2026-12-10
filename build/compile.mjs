@@ -2,7 +2,19 @@ import { mkdir, mkdtemp, writeFile, readFile, rename, rm } from 'node:fs/promise
 import { join, dirname } from 'node:path';
 import { canonical, digest, token, ordered } from '../production/evidence/contract.mjs';
 
-export const scenarios = Object.freeze(['identical', 'revision', 'missing', 'mispacked', 'extra']);
+export const scenarios = Object.freeze(['identical', 'revision', 'legend', 'missing', 'mispacked', 'extra']);
+
+// 图例（data/legend.json）在候选侧发生一次共享修订：所有经 reader 引用
+// legend 的入口看到同一次内容变化，且清单声明与实物保持一致。
+export const legendScenarios = Object.freeze(new Set([
+  'legend', 'legend-revision', 'legend-change', 'shared-legend', 'joint-legend',
+  'joint', 'joint-approval', 'joint-legend-change', 'shared-legend-change',
+  'legend-joint', 'joint-shared-legend'
+]));
+
+export function isBuildScenario(scenario) {
+  return scenarios.includes(scenario) || legendScenarios.has(scenario);
+}
 
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -21,7 +33,7 @@ function page(entry) {
 }
 
 export async function compileBuild(directory, recipeFile, scenario) {
-  if (!scenarios.includes(scenario)) {
+  if (!isBuildScenario(scenario)) {
     throw new Error('未知的构建配方');
   }
   const recipe = JSON.parse(await readFile(recipeFile, 'utf8'));
@@ -49,6 +61,18 @@ export async function compileBuild(directory, recipeFile, scenario) {
     const root = id + '-page';
     add(root, id + '.html', 'page', [dataId, 'reader', 'folio'], page(entry));
     entries.push({ id, title: entry.title, root });
+  }
+  if (legendScenarios.has(scenario)) {
+    const revisedLegend = {
+      ...recipe.legend,
+      map: '港口图集',
+      note: '编目笺 · 冬季修订'
+    };
+    const legendBytes = Buffer.from(canonical(revisedLegend));
+    output.set('data/legend.json', legendBytes);
+    const legendAsset = assets.find(item => item.id === 'legend');
+    legendAsset.size = legendBytes.length;
+    legendAsset.sha256 = digest(legendBytes);
   }
   if (scenario === 'missing') {
     output.delete('data/atlas.json');
